@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Student Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body { background: #f1f2f8; }
+    .box { background: #fff; border-radius: 14px; padding: 18px; margin-bottom: 16px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+    .topbar { background: #534ab7; color: #fff; border-radius: 14px 14px 0 0; padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; }
+    .profile { background: #fff; border-radius: 0 0 14px 14px; padding: 18px; margin-bottom: 16px; }
+    .avatar { width: 70px; height: 70px; border-radius: 14px; background: #d9d6f7; color: #534ab7; font-size: 1.6rem; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .chip { display: inline-block; padding: 3px 12px; border-radius: 20px; font-size: .85rem; margin: 4px 6px 0 0; }
+    .ring { --p: 0; --c: #1d9e75; width: 110px; height: 110px; border-radius: 50%; background: conic-gradient(var(--c) calc(var(--p) * 1%), #e3e3e3 0); display: flex; align-items: center; justify-content: center; margin: auto; }
+    .ring span { width: 84px; height: 84px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.2rem; }
+    .journey { display: flex; align-items: center; }
+    .step { text-align: center; font-size: .85rem; flex-shrink: 0; }
+    .dot { width: 28px; height: 28px; border-radius: 50%; border: 3px solid #ccc; margin: 0 auto 4px; }
+    .step.done .dot { background: #1d9e75; border-color: #1d9e75; }
+    .step.now .dot { border-color: #534ab7; }
+    .line { flex: 1; height: 3px; background: #ccc; margin-bottom: 22px; }
+    .line.done { background: #1d9e75; }
+    .day-btn { border: 1px solid #bbb; background: #fff; border-radius: 20px; padding: 4px 14px; margin: 0 4px 8px 0; }
+    .day-btn.active { background: #534ab7; color: #fff; border-color: #534ab7; }
+    .slot { border-radius: 10px; padding: 10px 14px; margin-bottom: 8px; background: #dff3ec; color: #0b5a45; }
+    .slot.lab { background: #e5e3fb; color: #3c3489; }
+    .slot.live { outline: 3px solid #f0a020; }
+    .slot small { display: block; opacity: .75; }
+    .gpa-bar { background: #534ab7; border-radius: 6px 6px 0 0; width: 100%; }
+  </style>
+</head>
+<body>
+<div class="container my-4" style="max-width: 760px;">
+
+  <div class="topbar">
+    <strong>EduTrack</strong>
+    <span>Student ID {{ student['id'] }}
+  </div>
+  <div class="profile">
+    <div class="d-flex gap-3 align-items-center">
+      <div class="avatar">{{ (student['name'].split()|map('first')|join)[:2]|upper }}</div>
+      <div>
+        <h4 class="mb-0">{{ student['name'] }}</h4>
+        <div class="text-muted">{{ student['email'] }}</div>
+        <span class="chip" style="background:#c9efe2;color:#0b5a45">{{ profile['department'] }}</span>
+        <span class="chip" style="background:#fbd98b;color:#7a4b00">Year {{ ['I','II','III','IV'][profile['year']-1] }}</span>
+        <span class="chip" style="background:#e3f4d9;color:#2f6a12">Active</span>
+      </div>
+    </div>
+    <hr>
+    <div class="d-flex justify-content-between">
+      <span>Mentor: <strong>{{ profile['mentor'] }}</strong></span>
+      <span>Semester {{ profile['semester'] }}</span>
+    </div>
+  </div>
+
+  <div class="box">
+    <h5 class="mb-3">Academic snapshot</h5>
+    <div class="row text-center g-3">
+      <div class="col-6">
+        <div class="ring" style="--p: {{ profile['cgpa'] * 10 }}; --c: #1d9e75"><span>{{ '%.2f'|format(profile['cgpa']) }}</span></div>
+        <strong>CGPA</strong><div class="text-muted small">out of 10</div>
+      </div>
+      <div class="col-6">
+        <div class="ring" style="--p: {{ profile['pgpa'] * 10 }}; --c: #534ab7"><span>{{ '%.2f'|format(profile['pgpa']) }}</span></div>
+        <strong>PGPA</strong><div class="text-muted small">out of 10</div>
+      </div>
+      <div class="col-6">
+        <div class="ring" style="--p: {{ profile['achievements'] }}; --c: #c47f17"><span>{{ profile['achievements'] }}%</span></div>
+        <strong>Achievements</strong><div class="text-muted small">completed</div>
+      </div>
+      <div class="col-6">
+        <div class="ring" style="--p: {{ overall }}; --c: {{ '#d9534f' if overall < 75 else '#378add' }}"><span>{{ overall }}%</span></div>
+        <strong>Attendance</strong><div class="text-muted small">this semester</div>
+      </div>
+      <div class="col-12">
+        <div class="ring" style="--p: 100; --c: {{ '#6a9e1f' if profile['arrears'] == 0 else '#d9534f' }}"><span>{{ profile['arrears'] }}</span></div>
+        <strong>Arrears</strong><div class="text-muted small">{{ 'none pending' if profile['arrears'] == 0 else 'pending' }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="box">
+    <h5 class="mb-3">Your journey</h5>
+    <div class="journey">
+      {% for i in range(1, 5) %}
+        <div class="step {{ 'done' if i < profile['year'] else ('now' if i == profile['year'] else '') }}">
+          <div class="dot"></div>Year {{ ['I','II','III','IV'][i-1] }}
+          {% if i == profile['year'] %}<div class="small" style="color:#534ab7">you are here</div>{% endif %}
+        </div>
+        {% if i < 4 %}<div class="line {{ 'done' if i < profile['year'] else '' }}"></div>{% endif %}
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="box">
+    <h5 class="mb-3">Time table</h5>
+    <div id="nowBanner" class="alert alert-warning py-2"></div>
+    <div>
+      <button class="day-btn" data-day="Mon">Mon</button>
+      <button class="day-btn" data-day="Tue">Tue</button>
+      <button class="day-btn" data-day="Wed">Wed</button>
+      <button class="day-btn" data-day="Thu">Thu</button>
+      <button class="day-btn" data-day="Fri">Fri</button>
+    </div>
+    <div id="slots"></div>
+    <small class="text-muted">Green = Theory, Purple = Lab</small>
+  </div>
+
+  <div class="box">
+    <h5 class="mb-3">Subject-wise attendance</h5>
+    {% for a in attendance %}
+      {% set pct = ((a['attended'] * 100 / a['total'])|round|int) if a['total'] else 0 %}
+      <div class="mb-3">
+        <div class="d-flex justify-content-between">
+          <span>{{ a['subject'] }}</span>
+          <span>{{ a['attended'] }}/{{ a['total'] }} ({{ pct }}%)</span>
+        </div>
+        <div class="progress" style="height:10px">
+          <div class="progress-bar {{ 'bg-danger' if pct < 75 else 'bg-success' }}" style="width: {{ pct }}%"></div>
+        </div>
+        {% if pct < 75 %}<small class="text-danger">Below 75% - attendance shortage</small>{% endif %}
+      </div>
+    {% else %}
+      <p class="text-muted mb-0">No attendance data yet.</p>
+    {% endfor %}
+  </div>
+
+  <div class="box">
+    <h5 class="mb-3">Internal marks</h5>
+    {% if marks %}
+    <div class="table-responsive">
+      <table class="table table-sm mb-0">
+        <thead><tr><th>Subject</th><th>Test</th><th>Mark</th></tr></thead>
+        <tbody>
+          {% for m in marks %}
+          <tr><td>{{ m['subject'] }}</td><td>{{ m['test'] }}</td><td>{{ m['mark'] }}/{{ m['max_mark'] }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}<p class="text-muted mb-0">No marks yet.</p>{% endif %}
+  </div>
+
+  <div class="box">
+    <h5 class="mb-3">Semester-wise GPA</h5>
+    <div class="d-flex align-items-end gap-3" style="height:150px">
+      {% for g in gpa %}
+      <div class="text-center flex-fill">
+        <small>{{ g['gpa'] }}</small>
+        <div class="gpa-bar" style="height: {{ g['gpa'] * 10 }}px"></div>
+        <small>Sem {{ g['semester'] }}</small>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="box">
+    <h5 class="mb-3">Upcoming exams and deadlines</h5>
+    {% for d in deadlines %}
+      <div class="d-flex justify-content-between border-bottom py-2">
+        <span>{{ d['title'] }} <span class="badge {{ 'bg-danger' if d['kind'] == 'Exam' else 'bg-secondary' }}">{{ d['kind'] }}</span></span>
+        <span class="text-muted">{{ d['due_date'] }}</span>
+      </div>
+    {% else %}
+      <p class="text-muted mb-0">Nothing upcoming.</p>
+    {% endfor %}
+  </div>
+
+  <div class="box">
+    <h5 class="mb-3">Edit profile</h5>
+    {% if request.args.get('saved') %}<div class="alert alert-success py-2">Saved.</div>{% endif %}
+    {% if request.args.get('pw_error') %}<div class="alert alert-danger py-2">Current password is wrong. Phone saved, password not changed.</div>{% endif %}
+    <form method="post" action="/student-profile-update">
+      <input type="text" name="phone" class="form-control mb-2" placeholder="Phone number" value="{{ profile['phone'] or '' }}">
+      <input type="password" name="current_password" class="form-control mb-2" placeholder="Current password (only to change password)">
+      <input type="password" name="new_password" class="form-control mb-3" placeholder="New password (optional)">
+      <button class="btn btn-primary">Save</button>
+    </form>
+  </div>
+
+</div>
+
+<script>
+  const timetable = {{ timetable|tojson }};
+  const names = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+  const now = new Date();
+  const today = names[now.getDay()];
+  const nowMin = now.getHours() * 60 + now.getMinutes();
+  let selected = ["Mon","Tue","Wed","Thu","Fri"].includes(today) ? today : "Mon";
+
+  function toMin(t) { const p = t.split(":"); return parseInt(p[0]) * 60 + parseInt(p[1]); }
+
+  function render() {
+    document.querySelectorAll(".day-btn").forEach(function (b) {
+      b.classList.toggle("active", b.dataset.day === selected);
+    });
+    const box = document.getElementById("slots");
+    box.innerHTML = "";
+    timetable.filter(function (t) { return t.day === selected; }).forEach(function (t) {
+      const live = selected === today && nowMin >= toMin(t.start_time) && nowMin < toMin(t.end_time);
+      const div = document.createElement("div");
+      div.className = "slot " + t.kind.toLowerCase() + (live ? " live" : "");
+      div.innerHTML = "<small>" + t.start_time + " - " + t.end_time + "</small><strong>" + t.subject + "</strong>";
+      box.appendChild(div);
+    });
+  }
+
+  const current = timetable.find(function (t) {
+    return t.day === today && nowMin >= toMin(t.start_time) && nowMin < toMin(t.end_time);
+  });
+  document.getElementById("nowBanner").textContent =
+    current ? "Now: " + current.subject + " (" + current.start_time + " - " + current.end_time + ")"
+            : "No class right now";
+
+  document.querySelectorAll(".day-btn").forEach(function (b) {
+    b.addEventListener("click", function () { selected = b.dataset.day; render(); });
+  });
+  render();
+</script>
+</body>
+</html>

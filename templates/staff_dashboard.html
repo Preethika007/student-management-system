@@ -1,64 +1,149 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Staff Dashboard</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Staff Dashboard</title>
+<style>
+  :root { --bg:#f4f5fa; --card:#ffffff; --text:#1d1d2b; --muted:#6b6f80; --line:#e4e6ef; --brand:#534ab7; --soft:#f0f1f6; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#151519; --card:#1f1f26; --text:#f1f1f5; --muted:#a0a3b5; --line:#303040; --soft:#262630; }
+  }
+  * { box-sizing: border-box; }
+  html, body { width:100%; min-height:100vh; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--text); }
+  .topbar { background:var(--brand); color:#fff; padding:14px 32px; display:flex; justify-content:space-between; align-items:center; }
+  .topbar a { color:#fff; font-size:14px; text-decoration:none; border:1px solid #ffffff88; padding:4px 12px; border-radius:20px; }
+  .wrap { width:100%; max-width:100%; margin:0; padding:20px 32px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:16px; }
+  h3 { margin:0 0 12px; font-size:16px; font-weight:600; }
+  .stats { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin-bottom:16px; }
+  @media (min-width:700px) { .stats { grid-template-columns:repeat(4,1fr); } }
+  .stat { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; }
+  .stat small { color:var(--muted); font-size:13px; }
+  .stat b { display:block; font-size:26px; font-weight:600; margin-top:2px; }
+  .green { color:#1d9e75; } .amber { color:#ba7517; } .red { color:#e24b4a; }
+  .bar { display:flex; align-items:center; gap:10px; margin-bottom:9px; font-size:14px; }
+  .bar .lbl { width:120px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .bar .track { flex:1; height:14px; background:var(--soft); border-radius:4px; }
+  .bar .fill { height:14px; background:#2a78d6; border-radius:4px; }
+  .alert { background:#fceeeb; border:1px solid #f09595; border-radius:14px; padding:16px; margin-bottom:16px; }
+  @media (prefers-color-scheme: dark) { .alert { background:#3a1f1f; border-color:#7a3030; } }
+  .alert h3 { color:#e24b4a; margin-bottom:8px; }
+  .alert .item { display:flex; justify-content:space-between; padding:6px 0; border-top:1px solid #f0959555; font-size:14px; }
+  .tools { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; align-items:center; }
+  .tools form { display:flex; flex:1; gap:8px; min-width:220px; }
+  input[type=text] { flex:1; padding:9px 12px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--text); font-size:14px; }
+  .btn { display:inline-block; padding:8px 14px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--text); font-size:13px; text-decoration:none; cursor:pointer; }
+  .btn.add { background:#0f6e56; color:#fff; border-color:#0f6e56; }
+  .btn.sm { padding:5px 10px; font-size:12px; }
+  .btn.view { background:#378add; color:#fff; border-color:#378add; }
+  .btn.edit { background:#534ab7; color:#fff; border-color:#534ab7; }
+  .btn.warn { background:#fac775; color:#412402; border-color:#fac775; }
+  .btn.del { background:#e24b4a; color:#fff; border-color:#e24b4a; }
+  .scroll { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-size:14px; min-width:640px; }
+  th { text-align:left; padding:12px; background:var(--soft); color:var(--muted); font-weight:500; }
+  td { padding:12px; border-top:1px solid var(--line); white-space:nowrap; }
+  .tag { padding:3px 10px; border-radius:20px; font-size:12px; }
+  .tag.on { background:#e6f4d9; color:#2d5a12; }
+  .tag.off { background:#ececec; color:#555; }
+  form.inline { display:inline; }
+  .empty { text-align:center; color:var(--muted); padding:20px; }
+</style>
 </head>
-<body class="bg-light">
-<nav class="navbar navbar-dark bg-success mb-4">
-  <div class="container">
-    <span class="navbar-brand">EduTrack - Staff</span>
-    <a href="/logout" class="btn btn-outline-light btn-sm">Logout</a>
-  </div>
-</nav>
-<div class="container">
-  <div class="card text-bg-success shadow mb-4" style="max-width:260px">
-    <div class="card-body"><h6>Total Students</h6><h2>{{ total }}</h2></div>
+<body>
+
+<div class="topbar">
+  <b>EduTrack · Staff{% if me %} · {{ me['name'] }}{% endif %}</b>
+  <a href="/logout">Logout</a>
+</div>
+
+<div class="wrap">
+
+  <div class="stats">
+    <div class="stat"><small>Total students</small><b>{{ total }}</b></div>
+    <div class="stat"><small>Active</small><b class="green">{{ active }}</b></div>
+    <div class="stat"><small>Inactive</small><b class="amber">{{ inactive }}</b></div>
+    <div class="stat"><small>Avg attendance</small><b>{{ avg_att if avg_att is not none else 0 }}%</b></div>
   </div>
 
-  <div class="d-flex flex-wrap gap-2 mb-3">
-    <form class="d-flex flex-grow-1" method="GET">
-      <input name="q" value="{{ q }}" class="form-control me-2" placeholder="Search name, email, department">
-      <button class="btn btn-outline-success">Search</button>
-    </form>
-    <a href="/staff/student/add" class="btn btn-success">+ Add Student</a>
-  </div>
-
-  <div class="table-responsive">
-  <table class="table table-bordered table-striped bg-white">
-    <thead class="table-success">
-      <tr><th>#</th><th>Name</th><th>Email</th><th>Department</th><th>Year</th><th>Phone</th><th>Status</th><th>Actions</th></tr>
-    </thead>
-    <tbody>
-    {% for s in students %}
-      <tr>
-        <td>{{ loop.index }}</td>
-        <td>{{ s.name }}</td>
-        <td>{{ s.email }}</td>
-        <td>{{ s.department or '-' }}</td>
-        <td>{{ s.year or '-' }}</td>
-        <td>{{ s.phone or '-' }}</td>
-        <td>{{ 'Active' if s.active else 'Inactive' }}</td>
-        <td class="text-nowrap">
-          <a href="/staff/student/{{ s.id }}" class="btn btn-sm btn-info">View</a>
-          <a href="/staff/student/{{ s.id }}/edit" class="btn btn-sm btn-primary">Edit</a>
-          <form method="POST" action="/toggle-student/{{ s.id }}" class="d-inline">
-            <button class="btn btn-sm btn-warning">{{ 'Deactivate' if s.active else 'Activate' }}</button>
-          </form>
-          <form method="POST" action="/staff/student/{{ s.id }}/delete" class="d-inline"
-                onsubmit="return confirm('Delete {{ s.name }}?');">
-            <button class="btn btn-sm btn-danger">Delete</button>
-          </form>
-        </td>
-      </tr>
+  {% set dept_items = dept_counts.items() | list if dept_counts is mapping else (dept_counts or []) %}
+  {% set max_dept = (dept_items | map(attribute=1) | list | max) if dept_items else 1 %}
+  <div class="card">
+    <h3>Students by department</h3>
+    {% for name, count in dept_items %}
+      <div class="bar">
+        <span class="lbl" title="{{ name }}">{{ name }}</span>
+        <div class="track"><div class="fill" style="width: {{ (count * 100 / (max_dept or 1)) | round(0) | int }}%"></div></div>
+        <span class="num">{{ count }}</span>
+      </div>
     {% else %}
-      <tr><td colspan="8" class="text-center">No students found</td></tr>
+      <div class="empty">No students yet</div>
     {% endfor %}
-    </tbody>
-  </table>
   </div>
+
+  {% set low_list = stats['low'] if stats and stats['low'] is defined else [] %}
+  {% if low_list %}
+  <div class="alert">
+    <h3>Low attendance (below 75%)</h3>
+    {% for s in low_list %}
+      <div class="item">
+        <span>{{ s['name'] }} · {{ s['department'] or '-' }}</span>
+        <b class="red">{{ s['attendance'] }}%</b>
+      </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="tools">
+    <form method="GET">
+      <input type="text" name="q" value="{{ q }}" placeholder="Search name, email, department">
+      <button class="btn">Search</button>
+    </form>
+    <a href="/add-mentees" class="btn add">+ Add my mentees</a>
+  </div>
+
+  <div class="card" style="padding:0">
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr><th>#</th><th>Name</th><th>Email</th><th>Department</th><th>Year</th><th>Attendance</th><th>Status</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+        {% for s in students %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ s['name'] }}</td>
+            <td>{{ s['email'] }}</td>
+            <td>{{ s['department'] or '-' }}</td>
+            <td>{{ s['year'] or '-' }}</td>
+            <td>
+              {% if s['attendance'] is not none %}
+                <b class="{{ 'red' if s['attendance'] < 75 else 'green' }}">{{ s['attendance'] }}%</b>
+              {% else %}-{% endif %}
+            </td>
+            <td><span class="tag {{ 'on' if s['active'] else 'off' }}">{{ 'Active' if s['active'] else 'Inactive' }}</span></td>
+            <td>
+              <a href="/view-student/{{ s['id'] }}" class="btn sm view">View</a>
+              <a href="/edit-student/{{ s['id'] }}" class="btn sm edit">Edit</a>
+              <form method="POST" action="/toggle-student/{{ s['id'] }}" class="inline">
+                <button class="btn sm warn">{{ 'Deactivate' if s['active'] else 'Activate' }}</button>
+              </form>
+              <form method="POST" action="/delete-student/{{ s['id'] }}" class="inline"
+                    onsubmit="return confirm('Delete {{ s['name'] }}?');">
+                <button class="btn sm del">Delete</button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="8" class="empty">No students found</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
 </div>
 </body>
 </html>

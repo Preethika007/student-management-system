@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manage Exams</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<style>
+  body { background:#f7f5fb; font-family:'Segoe UI',sans-serif; }
+  .bar { background:#3f1d61; color:#fff; padding:14px 22px; display:flex; justify-content:space-between; align-items:center; }
+  .bar a { color:#e9ddf7; text-decoration:none; }
+  .panel { background:#fff; border-radius:14px; padding:20px; box-shadow:0 2px 8px rgba(0,0,0,.06); margin-bottom:20px; }
+  h5 { color:#3f1d61; font-weight:700; }
+  .btn-purple { background:#5b2a86; color:#fff; border:none; }
+  .btn-purple:hover { background:#3f1d61; color:#fff; }
+  thead th { background:#f4effa; color:#3f1d61; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <strong>EduTrack - Manage Exams</strong>
+  <a href="/staff_dashboard">&larr; Back to Dashboard</a>
+</div>
+
+<div class="container py-4">
+
+  <!-- Add exam -->
+  <div class="panel">
+    <h5 class="mb-3">Add Exam</h5>
+    <form method="POST" action="/staff_exams/add" class="row g-2">
+      <div class="col-6 col-md-2"><input class="form-control" name="code" placeholder="Code (CS3501)" required></div>
+      <div class="col-6 col-md-3"><input class="form-control" name="subject" placeholder="Subject" required></div>
+      <div class="col-6 col-md-2"><input class="form-control" type="date" name="exam_date" required></div>
+      <div class="col-6 col-md-1">
+        <select class="form-select" name="session">
+          <option>FN</option><option>AN</option>
+        </select>
+      </div>
+      <div class="col-8 col-md-3"><input class="form-control" name="time" value="10:00 AM - 01:00 PM" required></div>
+      <div class="col-4 col-md-1"><button class="btn btn-purple w-100">Add</button></div>
+    </form>
+  </div>
+
+  <!-- Exams list -->
+  <div class="panel">
+    <h5 class="mb-3">Published Exams</h5>
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead><tr><th>Code</th><th>Subject</th><th>Date</th><th>Session</th><th>Time</th><th></th></tr></thead>
+        <tbody>
+          {% for e in exams %}
+          <tr>
+            <td>{{ e.code }}</td><td>{{ e.subject }}</td><td>{{ e.exam_date }}</td>
+            <td>{{ e.session }}</td><td>{{ e.time }}</td>
+            <td>
+              <form method="POST" action="/staff_exams/delete/{{ e.id }}" onsubmit="return confirm('Delete this exam?')">
+                <button class="btn btn-sm btn-outline-danger">Delete</button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6" class="text-muted text-center">No exams added yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Hall ticket requests -->
+  <div class="panel">
+    <h5 class="mb-3">Hall Ticket Requests</h5>
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead><tr><th>Reg No</th><th>Name</th><th>Requested</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody>
+          {% for r in hall_reqs %}
+          <tr>
+            <td>{{ r.reg_no }}</td><td>{{ r.student_name }}</td><td>{{ r.requested_at }}</td>
+            <td>
+              {% if r.status == 'Approved' %}<span class="badge bg-success">Approved</span>
+              {% elif r.status == 'Rejected' %}<span class="badge bg-danger">Rejected</span>
+              {% else %}<span class="badge bg-warning text-dark">Pending</span>{% endif %}
+            </td>
+            <td>
+              {% if r.status == 'Pending' %}
+              <div class="d-flex gap-2 flex-wrap">
+                <form method="POST" action="/staff_exams/hall/{{ r.id }}/approve">
+                  <button class="btn btn-sm btn-success">Approve</button>
+                </form>
+                <form method="POST" action="/staff_exams/hall/{{ r.id }}/reject" class="d-flex gap-1">
+                  <input class="form-control form-control-sm" name="reason" placeholder="Reject reason">
+                  <button class="btn btn-sm btn-outline-danger">Reject</button>
+                </form>
+              </div>
+              {% else %}<span class="text-muted small">{{ r.reason }}</span>{% endif %}
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5" class="text-muted text-center">No requests yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

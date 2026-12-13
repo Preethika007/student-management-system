@@ -1,0 +1,40 @@
+{% extends "eh_base.html" %}
+{% block body %}
+<header>EduTrack · Staff: Student Details Entry</header>
+<main>
+  <a href="{{ url_for('edutrack_home.staff_list') }}">&larr; Student list</a>
+  {% if saved %}<div class="card" role="status">Details saved.</div>{% endif %}
+  {% if error %}<div class="card" role="alert">{{ error }}</div>{% endif %}
+  <form method="post" enctype="multipart/form-data" style="display:flex;flex-direction:column;gap:20px">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    {% for title, items in sections %}
+    <section class="card">
+      <h2>{{ loop.index }}. {{ title }}</h2>
+      <div class="grid">
+        {% for key, text in items %}
+        <div>
+          <label for="{{ key }}">{{ text }}</label>
+          {% if key in choices %}
+          <select id="{{ key }}" name="{{ key }}">
+            <option value="">Select</option>
+            {% for o in choices[key] %}<option {% if data.get(key) == o %}selected{% endif %}>{{ o }}</option>{% endfor %}
+          </select>
+          {% else %}
+          <input id="{{ key }}" name="{{ key }}" value="{{ data.get(key) or '' }}"
+                 type="{{ 'date' if key == 'dob' else 'email' if key == 'email' else 'text' }}"
+                 {% if key in ('name', 'college_id') %}required{% endif %}
+                 {% if key == 'college_id' and editing %}readonly{% endif %}>
+          {% endif %}
+        </div>
+        {% endfor %}
+        {% if title == 'Student Profile' %}
+        <div><label for="photo">Profile Photo (JPG/PNG)</label>
+             <input id="photo" name="photo" type="file" accept=".jpg,.jpeg,.png"></div>
+        {% endif %}
+      </div>
+    </section>
+    {% endfor %}
+    <button class="btn" type="submit">Save Student Details</button>
+  </form>
+</main>
+{% endblock %}

@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% if staff_view %}Student Details{% else %}My Dashboard{% endif %}</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Arial, sans-serif; background: #eef2f7; color: #1f2937; }
+  .topbar { background: #1a1f6b; color: #fff; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; }
+  .topbar h1 { margin: 0; font-size: 20px; }
+  .topbar a { color: #fff; text-decoration: none; background: rgba(255,255,255,.18); padding: 8px 14px; border-radius: 8px; font-size: 14px; margin-left: 8px; }
+
+  /* sidebar layout */
+  .layout { display: flex; min-height: calc(100vh - 58px); }
+  .sidebar { width: 112px; background: #6d46a8; flex-shrink: 0; }
+  .sidebar .brand { color: #fff; font-weight: bold; font-size: 12px; letter-spacing: 1px; text-align: center; padding: 14px 4px 12px; margin: 0 12px 6px; border-bottom: 1px solid rgba(255,255,255,.35); }
+  .sidebar .nav { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 4px; color: #fff; text-decoration: none; font-size: 11px; text-align: center; }
+  .sidebar .nav .ico { font-size: 20px; }
+  .sidebar .nav:hover { background: rgba(255,255,255,.15); }
+  .sidebar .nav.active { background: #fbc531; color: #1f2937; font-weight: bold; }
+  .content { flex: 1; padding: 20px; max-width: 1000px; }
+
+  .panel { background: #fff; border-radius: 14px; padding: 20px; margin-bottom: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .panel h2 { margin: 0 0 14px; font-size: 18px; }
+
+  /* name card */
+  .avatar { width: 80px; height: 80px; border-radius: 50%; background: #2e3192; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: bold; }
+  .hero-card .hc-top { display: flex; align-items: center; gap: 16px; }
+  .hc-name { font-size: 22px; font-weight: bold; }
+  .hc-dept { font-size: 15px; color: #6d46a8; margin-top: 4px; }
+  .hc-line { display: flex; justify-content: space-between; margin-top: 16px; padding-top: 12px; border-top: 2px solid #e5e7eb; font-size: 14px; color: #4b5563; }
+  .hc-line b { color: #6d46a8; }
+
+  .rings { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; }
+  .ring-card { text-align: center; padding: 10px; }
+  .ring-wrap { position: relative; width: 100px; height: 100px; margin: 0 auto; }
+  .ring-wrap svg { transform: rotate(-90deg); }
+  .ring-text { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 16px; }
+  .ring-label { margin-top: 8px; font-weight: bold; font-size: 14px; }
+  .ring-sub { font-size: 12px; color: #6b7280; }
+  .journey { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .step { flex: 1; text-align: center; }
+  .dot { width: 34px; height: 34px; border-radius: 50%; background: #e5e7eb; color: #6b7280; margin: 0 auto 6px; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+  .step.done .dot { background: #1D9E75; color: #fff; }
+  .step.now .dot { background: #2e3192; color: #fff; box-shadow: 0 0 0 4px #c7d2fe; }
+  .step span { font-size: 13px; }
+
+  /* time table */
+  .tt-scroll { overflow-x: auto; }
+  .tt { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 640px; }
+  .tt th { background: #2e3192; color: #fff; padding: 10px 6px; text-align: center; font-weight: normal; }
+  .tt th small { display: block; font-size: 11px; opacity: .85; margin-top: 2px; }
+  .tt td { border: 1px solid #e5e7eb; padding: 12px 6px; text-align: center; }
+  .tt td.day { background: #f3f4f6; font-weight: bold; width: 70px; }
+  .tt td.lab { background: #fef3c7; }
+  .tt td.free { color: #9ca3af; }
+  .tt tr.today td { background: #e0e7ff; }
+  .tt tr.today td.day { background: #2e3192; color: #fff; }
+  .tt tr.today td.lab { background: #fde68a; }
+
+  /* phone: sidebar goes on top */
+  @media (max-width: 700px) {
+    .layout { flex-direction: column; }
+    .sidebar { width: 100%; display: flex; }
+    .sidebar .brand { display: none; }
+    .sidebar .nav { flex: 1; padding: 10px 6px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <h1>EduTrack · {% if staff_view %}Student Details{% else %}My Dashboard{% endif %}</h1>
+  <div>
+    {% if not staff_view %}
+    {% endif %}
+  </div>
+</div>
+
+<div class="layout">
+
+  <aside class="sidebar">
+    <div class="brand">EDUTRACK</div>
+    {% if staff_view %}
+      <a class="nav" href="/staff-dashboard"><span class="ico">&larr;</span>Back</a>
+    {% else %}
+      <a class="nav" href="/student-home"><span class="ico">🏠</span>Home</a>
+      <a class="nav active" href="/student-dashboard"><span class="ico">📊</span>Dashboard</a>
+    {% endif %}
+  </aside>
+
+  <main class="content">
+
+    <div class="panel hero-card">
+      <div class="hc-top">
+        <div class="avatar">{{ initials }}</div>
+        <div>
+          <div class="hc-name">{{ p['name'] }}</div>
+          <div class="hc-dept">{{ p['department'] or 'Department not set' }}</div>
+        </div>
+      </div>
+      <div class="hc-line">
+        <div>Mentor: <b>{{ p['mentor_name'] or '-' }}</b></div>
+        <div>Year: <b>{{ p['year'] or '-' }}</b></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Academic snapshot</h2>
+      <div class="rings">
+        {% for r in rings %}
+        <div class="ring-card">
+          <div class="ring-wrap">
+            <svg width="100" height="100" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="42" fill="none" stroke="#e5e7eb" stroke-width="9"></circle>
+              <circle cx="50" cy="50" r="42" fill="none" stroke="{{ r['color'] }}" stroke-width="9"
+                      stroke-linecap="round"
+                      stroke-dasharray="{{ (r['pct'] * 2.639) | round(1) }} 263.9"></circle>
+            </svg>
+            <div class="ring-text">{{ r['value'] }}</div>
+          </div>
+          <div class="ring-label">{{ r['label'] }}</div>
+          <div class="ring-sub">{{ r['sub'] }}</div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Year journey</h2>
+      <div class="journey">
+        {% for y in [1, 2, 3, 4] %}
+          <div class="step {% if y < year_now %}done{% elif y == year_now %}now{% endif %}">
+            <div class="dot">{{ y }}</div>
+            <span>Year {{ y }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Time table</h2>
+      <div class="tt-scroll">
+        <table class="tt">
+          <thead>
+            <tr>
+              <th>Day</th>
+              <th>Period 1<small>9:00 - 9:50</small></th>
+              <th>Period 2<small>9:50 - 10:40</small></th>
+              <th>Period 3<small>10:50 - 11:40</small></th>
+              <th>Period 4<small>11:40 - 12:30</small></th>
+              <th>Period 5<small>1:30 - 2:20</small></th>
+              <th>Period 6<small>2:20 - 3:10</small></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-day="1">
+              <td class="day">Mon</td>
+              <td>Advanced Algorithms</td>
+              <td>Machine Learning</td>
+              <td>Cloud Computing</td>
+              <td>Research Methods</td>
+              <td class="lab" colspan="2">ML Lab</td>
+            </tr>
+            <tr data-day="2">
+              <td class="day">Tue</td>
+              <td>Machine Learning</td>
+              <td>Data Mining</td>
+              <td>Advanced Algorithms</td>
+              <td>Cloud Computing</td>
+              <td>Research Methods</td>
+              <td class="free">Library</td>
+            </tr>
+            <tr data-day="3">
+              <td class="day">Wed</td>
+              <td>Cloud Computing</td>
+              <td>Advanced Algorithms</td>
+              <td>Data Mining</td>
+              <td>Machine Learning</td>
+              <td class="lab" colspan="2">Cloud Lab</td>
+            </tr>
+            <tr data-day="4">
+              <td class="day">Thu</td>
+              <td>Research Methods</td>
+              <td>Cloud Computing</td>
+              <td>Machine Learning</td>
+              <td>Data Mining</td>
+              <td>Advanced Algorithms</td>
+              <td class="free">Mentor hour</td>
+            </tr>
+            <tr data-day="5">
+              <td class="day">Fri</td>
+              <td>Data Mining</td>
+              <td>Research Methods</td>
+              <td>Advanced Algorithms</td>
+              <td>Machine Learning</td>
+              <td class="lab" colspan="2">Project Work</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+  // highlight today's row in the time table
+  var today = new Date().getDay();
+  var rows = document.querySelectorAll('.tt tbody tr');
+  for (var i = 0; i < rows.length; i++) {
+    if (rows[i].getAttribute('data-day') == today) {
+      rows[i].classList.add('today');
+    }
+  }
+</script>
+
+</body>
+</html>

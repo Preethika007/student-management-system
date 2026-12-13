@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Add my mentees</title>
+ <style>
+  html, body { height: 100%; }
+  body { font-family: Arial, sans-serif; background: #eef2f7; margin: 0;
+         display: flex; flex-direction: column; min-height: 100vh; }
+  .bar { background: #1a237e; color: #fff; padding: 14px 20px; font-weight: bold; }
+  .box { flex: 1; width: 100%; max-width: none; margin: 0; box-sizing: border-box;
+         background: #fff; padding: 24px 32px; border-radius: 0; }
+  table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+  th, td { padding: 12px; border-bottom: 1px solid #ddd; text-align: left; }
+  input[type=text] { padding: 10px; width: 320px; }
+  button, .back { padding: 10px 18px; border: 0; border-radius: 6px;
+                  background: #2e7d32; color: #fff; text-decoration: none;
+                  cursor: pointer; }
+  .back { background: #555; margin-left: 8px; }
+</style>
+</head>
+<body>
+  <div class="bar">EduTrack - Add my mentees</div>
+  <div class="box">
+    <form method="get">
+      <input type="text" name="q" value="{{ q }}" placeholder="Search name or email">
+      <button type="submit">Search</button>
+    </form>
+
+    <form method="post">
+      <table>
+        <tr><th></th><th>Name</th><th>Email</th><th>Department</th></tr>
+        {% for s in students %}
+        <tr>
+          <td><input type="checkbox" name="student_ids" value="{{ s['id'] }}"></td>
+          <td>{{ s['name'] }}</td>
+          <td>{{ s['email'] }}</td>
+          <td>{{ s['department'] or '-' }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4">No unassigned students</td></tr>
+        {% endfor %}
+      </table>
+      <br>
+      <button type="submit">Add selected</button>
+      <a class="back" href="/staff-dashboard">Back</a>
+    </form>
+  </div>
+</body>
+</html>

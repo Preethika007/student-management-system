@@ -1,0 +1,201 @@
+{% extends "eh_base.html" %}
+{% block title %}EduTrack - Exams{% endblock %}
+{% block body %}
+<style>
+  .tabs{display:flex;gap:10px;flex-wrap:wrap}
+  .tab{border:1px solid #141a4a;background:#fff;color:#141a4a;border-radius:20px;padding:8px 18px;font-weight:700;cursor:pointer}
+  .tab.on{background:#141a4a;color:#fff}
+  .pane{display:none} .pane.on{display:block}
+  .ecard{background:#fff;border-radius:12px;padding:16px;border-left:5px solid #6d46a8}
+  .ecard .d{font-size:18px;font-weight:700;color:#6d46a8}
+  .badge{display:inline-block;padding:3px 10px;border-radius:12px;font-size:12px;font-weight:700}
+  .b-up{background:#fbc531;color:#1f2937} .b-done{background:#d9dce8;color:#454b63}
+  .b-pend{background:#fbc531;color:#1f2937} .b-no{background:#e74c3c;color:#fff} .b-ok{background:#27ae60;color:#fff}
+  .note{background:#e3f2fd;border-radius:10px;padding:14px;color:#0d47a1}
+  .btn2{border:0;border-radius:8px;background:#141a4a;color:#fff;font-weight:700;padding:11px 24px;cursor:pointer}
+  .scroll{overflow-x:auto}
+  .ticket{border:2px solid #222;padding:22px;background:#fff}
+  .th{text-align:center;border-bottom:2px solid #222;padding-bottom:10px;margin-bottom:14px}
+  .th h3{margin:0;letter-spacing:1px}
+  .ph{width:110px;height:130px;border:1px dashed #555;display:flex;align-items:center;justify-content:center;font-size:12px;color:#777;text-align:center;flex-shrink:0}
+  .ticket table td,.ticket table th{border:1px solid #444}
+  .info td,.info th{border:0 !important;padding:4px 8px}
+  .sign{display:flex;justify-content:space-between;margin-top:50px;font-size:14px}
+  .sign div{border-top:1px solid #222;padding-top:4px;min-width:140px;text-align:center}
+  .dl{margin-top:16px;padding:16px;border-radius:10px;background:#f3f0fa;text-align:center}
+  @media print{
+    header,nav,.noprint,.tabs,#upcoming{display:none !important}
+    body{background:#fff} main{padding:0}
+    #tab-schedule{display:none !important}
+    #tab-ticket{display:block !important}
+    .locked{display:none !important}
+  }
+</style>
+
+<header>EduTrack - Exams &amp; Hall Ticket</header>
+<div class="layout">
+
+  <nav>
+    <a href="/student-home"><span>🏠</span>Home</a>
+    <a href="/student-dashboard"><span>📊</span>Dashboard</a>
+    <a href="/attendance"><span>📅</span>Attendance</a>
+    <a href="/marks"><span>🎓</span>Marks</a>
+    <a href="/certificates"><span>🏆</span>Certificates</a>
+    <a href="/leave"><span>📝</span>Leave</a>
+    <a href="/exam_schedule" id="nav-exams" class="on"><span>📋</span>Exams</a>
+    <a href="/exam_schedule#hall" id="nav-hall"><span>🎫</span>Hall Ticket</a>
+    <a href="/events"><span>🎉</span>Events</a>
+  </nav>
+
+  <main>
+
+    <!-- Upcoming cards -->
+    <div id="upcoming" class="grid">
+      {% for e in upcoming[:3] %}
+      <div class="ecard">
+        <div class="d">{{ e.date }}</div>
+        <div class="val">{{ e.subject }}</div>
+        <div class="lbl">{{ e.code }} &bull; {{ e.day }}</div>
+        <div class="lbl">{{ e.session }} &bull; {{ e.time }}</div>
+      </div>
+      {% else %}
+      <div class="note" style="grid-column:1/-1">No upcoming exams. Schedule will be published 1–2 weeks before the exams.</div>
+      {% endfor %}
+    </div>
+
+    <div class="card">
+      <div class="tabs noprint" style="margin-bottom:16px">
+        <button class="tab on" id="btn-schedule" onclick="showTab('schedule')">Exam Schedule</button>
+        <button class="tab" id="btn-ticket" onclick="showTab('ticket')">Hall Ticket</button>
+      </div>
+
+      <!-- Exam Schedule -->
+      <div class="pane on" id="tab-schedule">
+        <h2>Upcoming Exams</h2>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>#</th><th>Code</th><th>Subject</th><th>Date</th><th>Day</th><th>Session</th><th>Time</th><th>Status</th></tr></thead>
+            <tbody>
+              {% for e in upcoming %}
+              <tr>
+                <td>{{ loop.index }}</td><td>{{ e.code }}</td><td>{{ e.subject }}</td>
+                <td>{{ e.date }}</td><td>{{ e.day }}</td><td>{{ e.session }}</td><td>{{ e.time }}</td>
+                <td><span class="badge b-up">Upcoming</span></td>
+              </tr>
+              {% else %}
+              <tr><td colspan="8" style="text-align:center;color:#777;padding:20px">No upcoming exams published yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        {% if past %}
+        <h2 style="margin-top:24px">Past Exams</h2>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>Code</th><th>Subject</th><th>Date</th><th>Status</th></tr></thead>
+            <tbody>
+              {% for e in past %}
+              <tr><td>{{ e.code }}</td><td>{{ e.subject }}</td><td>{{ e.date }}</td>
+                  <td><span class="badge b-done">Completed</span></td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Hall Ticket: ticket எப்பவும் தெரியும் -->
+      <div class="pane" id="tab-ticket">
+
+        <div class="ticket {% if ht_status != 'Approved' %}locked{% endif %}">
+          <div class="th">
+            <h3>YOUR COLLEGE NAME</h3>
+            <div>HALL TICKET</div>
+            <div style="font-size:13px">{{ student.exam }}</div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;gap:14px;margin-bottom:14px">
+            <table class="info" style="width:auto">
+              <tr><th>Name</th><td>: {{ student.name }}</td></tr>
+              <tr><th>Register No</th><td>: {{ student.reg_no }}</td></tr>
+              <tr><th>Department</th><td>: {{ student.dept }}</td></tr>
+              <tr><th>Year / Sem</th><td>: {{ student.year }}</td></tr>
+              <tr><th>Exam Hall</th><td>: {{ student.hall }}</td></tr>
+              <tr><th>Seat No</th><td>: {{ student.seat }}</td></tr>
+            </table>
+            <div class="ph">Student<br>Photo</div>
+          </div>
+
+          <div class="scroll">
+            <table style="text-align:center">
+              <thead><tr><th>Code</th><th>Subject</th><th>Date</th><th>Session</th><th>Time</th></tr></thead>
+              <tbody>
+                {% for e in upcoming %}
+                <tr><td>{{ e.code }}</td><td style="text-align:left">{{ e.subject }}</td>
+                    <td>{{ e.date }}</td><td>{{ e.session }}</td><td>{{ e.time }}</td></tr>
+                {% else %}
+                <tr><td colspan="5" style="color:#777">No exams published.</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+
+          <div style="font-size:13px;margin-top:10px">
+            <strong>Instructions:</strong>
+            <ol style="margin:4px 0 0 18px;padding:0">
+              <li>Bring this hall ticket and your college ID card to every exam.</li>
+              <li>Reach the exam hall 15 minutes before the start time.</li>
+              <li>Mobile phones and smart watches are strictly prohibited.</li>
+              <li>Malpractice will lead to disciplinary action.</li>
+            </ol>
+          </div>
+
+          <div class="sign"><div>Student Signature</div><div>Controller of Examinations</div></div>
+        </div>
+
+        <!-- கீழே: Download பகுதி (mentor approval இருந்தா மட்டும்) -->
+        <div class="dl noprint">
+          {% if ht_status == 'Approved' %}
+            <span class="badge b-ok">Approved by Mentor</span>
+            <div style="margin-top:12px">
+              <button class="btn2" onclick="window.print()">Download / Print Hall Ticket</button>
+            </div>
+
+          {% elif ht_status == 'Pending' %}
+            <span class="badge b-pend">Pending</span>
+            <p style="color:#555;margin:10px 0 0">Mentor approval-க்காக காத்திருக்கிறது. Approve ஆனதும் download செய்யலாம்.</p>
+
+          {% elif ht_status == 'Rejected' %}
+            <span class="badge b-no">Rejected</span>
+            <p style="margin:10px 0">Reason: {{ ht_reason }}</p>
+            <form method="POST" action="/hall_ticket/request">
+              <button class="btn2">Request Again</button>
+            </form>
+
+          {% else %}
+            <p style="margin:0 0 12px">Hall ticket download செய்ய, mentor approval வேண்டும்.</p>
+            <form method="POST" action="/hall_ticket/request">
+              <button class="btn2">Request Mentor Approval</button>
+            </form>
+          {% endif %}
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+  function showTab(name){
+    document.getElementById('tab-schedule').classList.toggle('on', name==='schedule');
+    document.getElementById('tab-ticket').classList.toggle('on', name==='ticket');
+    document.getElementById('btn-schedule').classList.toggle('on', name==='schedule');
+    document.getElementById('btn-ticket').classList.toggle('on', name==='ticket');
+    document.getElementById('nav-exams').classList.toggle('on', name==='schedule');
+    document.getElementById('nav-hall').classList.toggle('on', name==='ticket');
+  }
+  if (location.hash === '#hall') showTab('ticket');
+</script>
+{% endblock %}
